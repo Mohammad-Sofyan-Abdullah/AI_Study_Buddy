@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress - AI Study Buddy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h2>🧠 AI Study Buddy</h2>
+            <div class="nav-links">
+                <a href="/dashboard">Materials</a>
+                <a href="/progress" class="active">Progress</a>
+                <span class="username">{{ username }}</span>
+                <a href="/api/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Your Learning Progress</h1>
+
+        {% if results %}
+            <div class="progress-grid">
+                {% for result in results %}
+                <div class="progress-card">
+                    <h3>{{ result.material_title }}</h3>
+                    <div class="progress-stats">
+                        <div class="stat">
+                            <span class="stat-value">{{ result.score|int }}%</span>
+                            <span class="stat-label">Score</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">{{ result.correct }}/{{ result.total }}</span>
+                            <span class="stat-label">Correct</span>
+                        </div>
+                    </div>
+                    <p class="progress-date">{{ result.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>📊 No quiz results yet. Complete a quiz to see your progress!</p>
+                <a href="/dashboard" class="btn-primary">Go to Materials</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

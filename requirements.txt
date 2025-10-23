@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pymongo
+python-multipart
+pydantic
+groq
+httpx<0.28.0
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt<5.0.0
+python-dotenv
+jinja2

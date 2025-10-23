@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - AI Study Buddy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h2>🧠 AI Study Buddy</h2>
+            <div class="nav-links">
+                <a href="/dashboard">Materials</a>
+                <a href="/progress">Progress</a>
+                <a href="/api/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="quiz-header">
+            <h1>{{ material.title }}</h1>
+            <button class="btn-primary" onclick="generateQuiz()">Generate Quiz</button>
+        </div>
+
+        <div id="loading" style="display: none; text-align: center; padding: 40px;">
+            <p>🤖 AI is generating your quiz questions...</p>
+        </div>
+
+        <div id="quizContainer" style="display: none;">
+            <div id="questions"></div>
+            <button class="btn-primary btn-submit" onclick="submitQuiz()">Submit Quiz</button>
+        </div>
+
+        <div id="results" style="display: none;">
+            <div class="results-card">
+                <h2>Quiz Results</h2>
+                <div class="score-display">
+                    <div class="score-circle">
+                        <span id="scoreText"></span>
+                    </div>
+                </div>
+                <p id="scoreDetails"></p>
+                <div class="results-actions">
+                    <button class="btn-primary" onclick="generateQuiz()">Try Again</button>
+                    <a href="/dashboard" class="btn-secondary">Back to Materials</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestions = [];
+        let currentQuizId = '';
+
+        async function generateQuiz() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/generate-quiz/{{ material_id }}', {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentQuestions = data.questions;
+                    currentQuizId = data.quiz_id;
+                    displayQuiz();
+                } else {
+                    alert('Failed to generate quiz');
+                }
+            } catch (error) {
+                alert('An error occurred: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayQuiz() {
+            const container = document.getElementById('questions');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card';
+                questionDiv.innerHTML = `
+                    <h3>Question ${index + 1}</h3>
+                    <p class="question-text">${q.question}</p>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <label class="option">
+                                <input type="radio" name="question${index}" value="${i}">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+
+            document.getElementById('quizContainer').style.display = 'block';
+        }
+
+        async function submitQuiz() {
+            const answers = [];
+            
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const selected = document.querySelector(`input[name="question${i}"]:checked`);
+                if (!selected) {
+                    alert('Please answer all questions before submitting.');
+                    return;
+                }
+                answers.push(parseInt(selected.value));
+            }
+
+            try {
+                const response = await fetch(`/api/submit-quiz/${currentQuizId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ answers })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResults(data);
+                } else {
+                    alert('Failed to submit quiz');
+                }
+            } catch (error) {
+                alert('An error occurred: ' + error.message);
+            }
+        }
+
+        function showResults(data) {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            const scoreText = document.getElementById('scoreText');
+            const scoreDetails = document.getElementById('scoreDetails');
+            
+            scoreText.textContent = `${Math.round(data.score)}%`;
+            scoreDetails.textContent = `You got ${data.correct} out of ${data.total} questions correct!`;
+        }
+    </script>
+</body>
+</html>
+

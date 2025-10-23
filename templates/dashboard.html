@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Study Buddy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h2>🧠 AI Study Buddy</h2>
+            <div class="nav-links">
+                <a href="/dashboard" class="active">Materials</a>
+                <a href="/progress">Progress</a>
+                <span class="username">{{ username }}</span>
+                <a href="/api/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>Your Study Materials</h1>
+            <button class="btn-primary" onclick="showAddMaterial()">+ Add Material</button>
+        </div>
+
+        <div id="addMaterialForm" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="hideAddMaterial()">&times;</span>
+                <h2>Add Study Material</h2>
+                <form id="materialForm">
+                    <input type="text" name="title" placeholder="Title (e.g., 'Chapter 5: Photosynthesis')" required>
+                    <textarea name="content" placeholder="Paste your study material here..." rows="10" required></textarea>
+                    <button type="submit">Save Material</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="materials-grid">
+            {% if materials %}
+                {% for material in materials %}
+                <div class="material-card">
+                    <h3>{{ material.title }}</h3>
+                    <p class="material-preview">{{ material.content[:150] }}...</p>
+                    <p class="material-date">{{ material.created_at.strftime('%B %d, %Y') }}</p>
+                    <a href="/quiz/{{ material._id }}" class="btn-quiz">Start Quiz</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>📚 No materials yet. Add your first study material to generate AI-powered quizzes!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function showAddMaterial() {
+            document.getElementById('addMaterialForm').style.display = 'block';
+        }
+
+        function hideAddMaterial() {
+            document.getElementById('addMaterialForm').style.display = 'none';
+        }
+
+        document.getElementById('materialForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/api/materials', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    alert('Material added successfully!');
+                    window.location.reload();
+                } else {
+                    alert('Failed to add material');
+                }
+            } catch (error) {
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('addMaterialForm');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
+
